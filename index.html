@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MediCare 3D | Clean Colors + Fast Services</title>
+  <!-- Google Font & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    /* ----- RESET & BASE ----- */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1e3a3a;        /* dark teal – professional medical tone */
+      background-color: transparent;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* ----- THREE.JS CANVAS (BACKGROUND) ----- */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ----- LIGHT OVERLAY – CLEARER BG ----- */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.5); /* slightly lighter */
+      backdrop-filter: blur(1.5px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ----- MAIN CONTENT ----- */
+    .content {
+      position: relative;
+      z-index: 2;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 2rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4rem;
+    }
+
+    /* ----- HEADER & NAVIGATION – restored glass effect ----- */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo i {
+      font-size: 2rem;
+      color: #0f766e;      /* teal */
+    }
+
+    .logo h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #0b4f4a, #1e7e6c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 1.8rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-weight: 600;
+      color: #115e59;      /* dark teal – readable on glass */
+      font-size: 1.05rem;
+      transition: 0.2s;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    nav a:hover {
+      border-bottom-color: #14b8a6;
+      color: #0f766e;
+    }
+
+    /* ----- HERO SECTION – glass card restored ----- */
+    .hero {
+      text-align: center;
+      padding: 3rem 1.5rem;
+    }
+
+    .hero h2 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #134e4a;
+      margin-bottom: 0.8rem;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: #2c4a4a;
+      max-width: 700px;
+      margin: 0 auto;
+      font-weight: 400;
+    }
+
+    /* ----- SECTION TITLE ----- */
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0b3b3a;
+      margin-bottom: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 8px solid #0d9488;
+      padding-left: 1.2rem;
+    }
+
+    .section-title i {
+      color: #0d9488;
+      font-size: 2rem;
+    }
+
+    /* ----- PRODUCT GRID – flexible, no fixed width/height ----- */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+    }
+
+    .product-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 1.5rem 1rem 1.5rem;
+      box-shadow: 0 20px 30px -8px rgba(0, 80, 72, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(20, 184, 166, 0.2);
+      height: auto;        /* let content decide */
+      width: 100%;         /* full grid cell */
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 30px 40px -12px rgba(13, 148, 136, 0.25);
+      background: white;
+    }
+
+    .product-card img {
+      width: 160px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+      border: 4px solid white;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+    }
+
+    .product-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #134e4a;
+      margin-bottom: 0.3rem;
+    }
+
+    .product-card .desc {
+      color: #3f5e5a;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+      padding: 0 0.3rem;
+    }
+
+    .price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #0b5e5a;
+      margin-bottom: 0.8rem;
+    }
+
+    .btn {
+      background: linear-gradient(145deg, #0f766e, #0b5e5a);
+      border: none;
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid rgba(255,255,255,0.3);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+    }
+
+    .btn i { margin-right: 6px; }
+    .btn:hover { background: #14b8a6; transform: scale(1.02); }
+
+    /* ----- SERVICES SECTION – faster appear & fresh colors ----- */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+
+    .service-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      padding: 2rem 1.2rem;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 100, 90, 0.08);
+      border: 1px solid rgba(20,184,166,0.2);
+      transition: all 0.25s;
+    }
+
+    .service-card:hover {
+      background: white;
+      transform: scale(1.02);
+      border-color: #0d9488;
+    }
+
+    .service-card i {
+      font-size: 2.5rem;
+      color: #0f766e;
+      margin-bottom: 0.8rem;
+    }
+
+    .service-card h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #134e4a;
+      margin-bottom: 0.5rem;
+    }
+
+    .service-card p {
+      color: #2d5a55;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    /* ----- CONTACT SECTION – separate boxes (improved spacing) ----- */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 1rem;
+    }
+
+    .contact-details-box, .quick-message-box {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 36px;
+      padding: 2rem 1.8rem;
+      box-shadow: 0 20px 30px -8px rgba(0, 80, 72, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      transition: transform 0.25s ease;
+    }
+
+    .contact-details-box:hover, .quick-message-box:hover {
+      background: white;
+      transform: translateY(-5px);
+      box-shadow: 0 25px 35px -12px rgba(13, 148, 136, 0.2);
+    }
+
+    .contact-details-box h3, .quick-message-box h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #134e4a;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #0d9488;
+      padding-bottom: 0.7rem;
+    }
+
+    .contact-details-box h3 i, .quick-message-box h3 i {
+      color: #0d9488;
+      font-size: 1.7rem;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 1.4rem; }
+    .contact-item { display: flex; align-items: center; gap: 1rem; font-size: 1rem; }
+    .contact-item i {
+      width: 44px; height: 44px; background: #0d9488; color: white;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .contact-detail { font-weight: 500; color: #134e4a; }
+    .contact-detail span { display: block; font-size: 0.8rem; color: #3e6b66; margin-bottom: 3px; font-weight: 400; }
+
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-form input, .contact-form textarea {
+      padding: 0.8rem 1.2rem; border: 1px solid #cbd5e1; border-radius: 30px;
+      font-family: 'Inter', sans-serif; font-size: 0.95rem;
+      background: rgba(255,255,255,0.7); backdrop-filter: blur(5px); transition: 0.2s;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      border-color: #0d9488; outline: none; background: white;
+    }
+    .contact-form button {
+      background: #0d9488; color: white; border: none; padding: 0.8rem 1.5rem;
+      border-radius: 40px; font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .contact-form button:hover { background: #0f766e; }
+
+    /* ----- FOOTER ----- */
+    footer {
+      margin-top: 2rem; text-align: center; padding: 1.5rem 0 0.5rem;
+      border-top: 1px solid rgba(13, 148, 136, 0.3); color: #2c5f5a; font-weight: 500;
+    }
+
+    /* ----- RESPONSIVE ----- */
+    @media (max-width: 800px) {
+      .content { padding: 1.5rem; gap: 2.5rem; }
+      header { flex-direction: column; gap: 0.8rem; }
+      nav ul { gap: 1rem; justify-content: center; }
+      .hero h2 { font-size: 2rem; }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Three.js canvas with HIGH-RES hospital images -->
+  <div id="canvas-container"></div>
+  <div class="overlay"></div>
+
+  <div class="content">
+
+    <!-- Header with Navigation – now clearly visible -->
+    <header>
+      <div class="logo">
+        <i class="fas fa-clinic-medical"></i>
+        <h1>MediCare 3D</h1>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="#products"><i class="fas fa-pills"></i> Products</a></li>
+          <li><a href="#services"><i class="fas fa-stethoscope"></i> Services</a></li>
+          <li><a href="#contact"><i class="fas fa-phone-alt"></i> Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- HOME SECTION -->
+    <section id="home">
+      <div class="hero">
+        <h2 class="gsap-title">Your Health, Our Priority</h2>
+        <p class="gsap-sub">Premium medical products, surgical essentials & trusted care — delivered with compassion.</p>
+      </div>
+    </section>
+
+    <!-- PRODUCTS SECTION – All 9 products, with fallbacks for local images -->
+    <section id="products">
+      <div class="section-title">
+        <i class="fas fa-syringe"></i>
+        <span>Our Best Selling Products</span>
+      </div>
+
+      <div class="product-grid">
+        <!-- 1. Stethoscope -->
+        <div class="product-card">
+          <img src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=600&q=90&auto=format" alt="Stethoscope" loading="lazy">
+          <h3>Precision Stethoscope</h3>
+          <p class="desc">Dual-head, latex-free, cardiology grade</p>
+          <div class="price">₹1,299</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 2. N95 Mask – with fallback -->
+        <div class="product-card">
+          <img src="images/masks.jpg" alt="Protective Mask" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1584515933487-779824be7b0c?w=600&q=90&auto=format'">
+          <h3>N95 Respirator</h3>
+          <p class="desc">FDA approved, 5-layer protection, box of 20</p>
+          <div class="price">₹599</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 3. Omega 3 -->
+        <div class="product-card">
+          <img src="images/oil.jpg" alt="Omega 3" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1579684947550-22e945225d9a?w=600&q=90&auto=format'">
+          <h3>Omega 3 Fish Oil</h3>
+          <p class="desc">1000mg, 60 softgels, immune support</p>
+          <div class="price">₹849</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 4. Cetirizine + Montelukast -->
+        <div class="product-card">
+          <img src="images/cetrizen.jpg" alt="Cetirizine" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1607619056574-7b8d3ee536b5?w=600&q=90&auto=format'">
+          <h3>Cetirizine + Montelukast</h3>
+          <p class="desc">Cetirizine 10mg + Montelukast 10mg, allergy relief - strip of 10</p>
+          <div class="price">₹159</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 5. Thermometer -->
+        <div class="product-card">
+          <img src="images/thermometers.jpg" alt="Thermometer" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=600&q=90&auto=format'">
+          <h3>Infrared Thermometer</h3>
+          <p class="desc">Non-contact, instant reading, ±0.2°C</p>
+          <div class="price">₹1,999</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 6. Bandage -->
+        <div class="product-card">
+          <img src="images/bandage.jpg" alt="Bandage" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1583948852118-6e6f8a98bc3b?w=600&q=90&auto=format'">
+          <h3>Elastic Bandage</h3>
+          <p class="desc">4 inch x 5 yard, breathable, reusable</p>
+          <div class="price">₹299</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 7. Insulin Syringes (injection) -->
+        <div class="product-card">
+          <img src="images/insulin.jpg" alt="Insulin Syringes" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1612277795421-9bc7706a4a34?w=600&q=90&auto=format'">
+          <h3>Insulin Syringes</h3>
+          <p class="desc">Ultra-fine 31G, 1ml, with safety cap - pack of 50</p>
+          <div class="price">₹599</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+        <!-- 8. Vitamin C (your product, corrected) -->
+        <div class="product-card">
+          <img src="images/tablets.jpg" alt="Vitamin C" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1616671276441-2f2c5b21b5d5?w=600&q=90&auto=format'">
+          <h3>Vitamin C</h3>
+          <p class="desc">Vitamin C 500mg tablets for immunity support - bottle of 60</p>
+          <div class="price">₹249</div>
+          <button class="btn"><i class="fas fa-shopping-cart"></i> Add</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OUR SERVICES SECTION – Zero delay, crisp colors -->
+    <section id="services">
+      <div class="section-title">
+        <i class="fas fa-stethoscope"></i>
+        <span>Our Medical Services</span>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <i class="fas fa-truck-medical"></i>
+          <h3>Express Delivery</h3>
+          <p>Free express delivery on prescriptions & essentials within 3km. 24/7 service.</p>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-flask"></i>
+          <h3>Lab Test Home Pickup</h3>
+          <p>Easy blood / sample collection from home. Reports in 24 hours.</p>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-user-md"></i>
+          <h3>Doctor Consultation</h3>
+          <p>Video / audio consult with certified physicians. Instant booking.</p>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-lungs"></i>
+          <h3>Respiratory Care</h3>
+          <p>Oxygen cylinders, concentrators, CPAP machines on rent / purchase.</p>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-heartbeat"></i>
+          <h3>Health Checkup Packages</h3>
+          <p>Full body, cardiac, diabetic packages at 40% off. Walk-in or home.</p>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-prescription-bottle"></i>
+          <h3>E-Prescriptions</h3>
+          <p>Upload prescription, get medicines delivered in 2 hours.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION – separate boxes with refined colors -->
+    <section id="contact">
+      <div class="section-title">
+        <i class="fas fa-address-book"></i>
+        <span>Contact & Location</span>
+      </div>
+      <div class="contact-grid">
+        <!-- LEFT: CONTACT DETAILS -->
+        <div class="contact-details-box">
+          <h3><i class="fas fa-store-alt"></i> MediCare 3D</h3>
+          <div class="contact-info">
+            <div class="contact-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <div class="contact-detail"><span>Main Branch</span>No. 7/3, Gandhi Road, Chennai - 600 028, Tamil Nadu</div>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-phone-alt"></i>
+              <div class="contact-detail"><span>24/7 Helpline</span>+91 44 4321 5678  |  +91 98765 43210</div>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-envelope"></i>
+              <div class="contact-detail"><span>Email Support</span>care@medicare3d.in  |  orders@medicare3d.in</div>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-clock"></i>
+              <div class="contact-detail"><span>Pharmacy Hours</span>Mon - Sun : 8:00 AM to 10:00 PM (including holidays)</div>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-globe"></i>
+              <div class="contact-detail"><span>Social</span><i class="fab fa-facebook" style="margin-left: 0; color: #0d9488;"></i>  @medicare3d  &nbsp;&nbsp;<i class="fab fa-instagram" style="color: #0d9488;"></i>  @medicare_official</div>
+            </div>
+          </div>
+        </div>
+        <!-- RIGHT: QUICK MESSAGE -->
+        <div class="quick-message-box">
+          <h3><i class="fas fa-paper-plane"></i> Quick Message</h3>
+          <p style="color: #3a6a64; margin-bottom: 1.2rem; font-size: 0.95rem;">We'll reply within 2 hours</p>
+          <div class="contact-form">
+            <input type="text" placeholder="Your name">
+            <input type="email" placeholder="Email address">
+            <input type="tel" placeholder="Phone number">
+            <textarea rows="3" placeholder="Your query / prescription upload..."></textarea>
+            <button type="submit"><i class="fas fa-paper-plane"></i> Send Message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p><i class="fas fa-heartbeat" style="color: #0d9488;"></i> MediCare 3D — Advanced Medical Shop Experience with Three.js + GSAP</p>
+      <p style="margin-top: 0.8rem; font-size: 0.9rem;">© 2025 | Hospital background gallery • All products • Zero-delay services</p>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000000);
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(0, 2, 22);
+      camera.lookAt(0, 0, 0);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0);
+      container.appendChild(renderer.domElement);
+      
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+      scene.add(ambientLight);
+      const mainLight = new THREE.PointLight(0xffeedd, 1.4);
+      mainLight.position.set(5, 8, 15);
+      scene.add(mainLight);
+      const backLight = new THREE.PointLight(0xccddff, 0.9);
+      backLight.position.set(-8, 0, -15);
+      scene.add(backLight);
+      
+      const hospitalGroup = new THREE.Group();
+      const hospitalImages = [
+        'https://images.unsplash.com/photo-1587351021759-3772687fe92c?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1584432810601-6c7f27d2362b?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1516549656141-860d4979bf16?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1200&q=90&auto=format',
+        'https://images.unsplash.com/photo-1551076805-e1869033e561?w=1200&q=90&auto=format'
+      ];
+      const textureLoader = new THREE.TextureLoader();
+      const radius = 16, count = hospitalImages.length, planeWidth = 6, planeHeight = 4;
+      hospitalImages.forEach((imgUrl, index) => {
+        const angle = (index / count) * Math.PI * 2;
+        const x = Math.sin(angle) * radius;
+        const z = Math.cos(angle) * radius;
+        const y = Math.sin(angle * 2) * 1.5;
+        textureLoader.load(imgUrl, (texture) => {
+          texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          const material = new THREE.MeshPhongMaterial({ map: texture, side: THREE.DoubleSide, emissive: 0x112211, emissiveIntensity: 0.1, shininess: 10 });
+          const geometry = new THREE.PlaneGeometry(planeWidth, planeHeight);
+          const plane = new THREE.Mesh(geometry, material);
+          plane.position.set(x, y, z);
+          plane.lookAt(0, 0, 0);
+          plane.rotation.z += (Math.random() - 0.5) * 0.1;
+          hospitalGroup.add(plane);
+        });
+      });
+      const crossGeo = new THREE.SphereGeometry(0.15);
+      const crossMat = new THREE.MeshStandardMaterial({ color: 0x99f0e0, emissive: 0x226655, emissiveIntensity: 0.3 });
+      for (let i = 0; i < 40; i++) {
+        const particle = new THREE.Mesh(crossGeo, crossMat.clone());
+        particle.position.x = (Math.random() - 0.5) * 40;
+        particle.position.y = (Math.random() - 0.5) * 20;
+        particle.position.z = (Math.random() - 0.5) * 40 - 10;
+        particle.scale.setScalar(Math.random() * 0.8 + 0.2);
+        hospitalGroup.add(particle);
+      }
+      scene.add(hospitalGroup);
+      
+      gsap.to(hospitalGroup.rotation, { y: Math.PI * 2, duration: 70, repeat: -1, ease: "none", modifiers: { y: (y) => parseFloat(y) % (Math.PI * 2) } });
+      gsap.to(hospitalGroup.position, { y: 0.6, duration: 5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      
+      window.addEventListener('load', () => {
+        gsap.from('.gsap-title', { opacity: 0, y: -40, duration: 1, ease: 'power3.out' });
+        gsap.from('.gsap-sub', { opacity: 0, y: 30, duration: 1, delay: 0.1, ease: 'power3.out' });
+        gsap.from('.product-card', { opacity: 0, y: 40, duration: 0.7, stagger: 0.08, ease: 'back.out(1.2)', delay: 0.1 });
+        // --- SERVICES & CONTACT – ZERO PERCEPTIBLE DELAY ---
+        gsap.from('.service-card', { opacity: 0, y: 20, duration: 0.5, stagger: 0.03, ease: 'power2.out', delay: 0.05 });
+        gsap.from('.contact-details-box', { opacity: 0, x: -20, duration: 0.6, ease: 'power2.out', delay: 0.1 });
+        gsap.from('.quick-message-box', { opacity: 0, x: 20, duration: 0.6, ease: 'power2.out', delay: 0.1 });
+        gsap.from('header', { opacity: 0, y: -15, duration: 0.7, ease: 'power2.out' });
+      });
+      
+      window.addEventListener('resize', () => {
+        const width = container.clientWidth, height = container.clientHeight;
+        renderer.setSize(width, height);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      });
+      
+      function animate() { requestAnimationFrame(animate); renderer.render(scene, camera); }
+      animate();
+    })();
+  </script>
+</body>
+</html>
